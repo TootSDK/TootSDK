@@ -7,7 +7,8 @@ import Testing
 struct RelationshipMuteExpiresAtTests {
 
     @Test func `decodes muting_expires_at timestamp`() throws {
-        let json = Data(#"""
+        let json = Data(
+            #"""
             {
                 "id": "109580351883608424",
                 "following": false,
@@ -33,7 +34,8 @@ struct RelationshipMuteExpiresAtTests {
     }
 
     @Test func `decodes null muting_expires_at as nil`() throws {
-        let json = Data(#"""
+        let json = Data(
+            #"""
             {
                 "id": "109580351883608424",
                 "requested": false,
