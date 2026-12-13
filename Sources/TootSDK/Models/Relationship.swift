@@ -20,7 +20,8 @@ public struct Relationship: Codable, Hashable, Identifiable, Sendable {
         blocking: Bool? = nil,
         domainBlocking: Bool?,
         blockedBy: Bool? = nil,
-        note: String? = nil
+        note: String? = nil,
+        mutingExpiresAt: Date? = nil
     ) {
         self.id = id
         self.following = following
@@ -35,6 +36,7 @@ public struct Relationship: Codable, Hashable, Identifiable, Sendable {
         self.domainBlocking = domainBlocking
         self.blockedBy = blockedBy
         self.note = note
+        self.mutingExpiresAt = mutingExpiresAt
     }
 
     /// The account id.
@@ -63,6 +65,8 @@ public struct Relationship: Codable, Hashable, Identifiable, Sendable {
     public var blockedBy: Bool?
     /// A note to yourself about this user (not the same as the user's bio, the Mastodon doc is incorrect on this).
     public var note: String?
+    /// Date at which the mute expires, if there is any.
+    public let mutingExpiresAt: Date?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -72,6 +76,7 @@ public struct Relationship: Codable, Hashable, Identifiable, Sendable {
         case followedBy
         case muting
         case mutingNotifications
+        case mutingExpiresAt
         case showingReposts = "showingReblogs"
         case notifying
         case blocking
