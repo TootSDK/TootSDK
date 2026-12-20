@@ -9,7 +9,9 @@ public struct ListParams: Codable, Sendable {
     public var title: String
     /// The user-defined title of the list.
     public var repliesPolicy: OpenEnum<ListRepliesPolicy>?
-    /// Whether members of this list need to get removed from the “Home” feed
+    /// Whether members of this list need to get removed from the “Home” feed.
+    ///
+    /// Check ``TootFeature/listExclusive`` to see whether the server supports this option.
     public var exclusive: Bool?
 
     public init(title: String, repliesPolicy: ListRepliesPolicy? = nil, exclusive: Bool? = nil) {

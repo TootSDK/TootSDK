@@ -16,6 +16,8 @@ public struct List: Codable, Hashable, Identifiable, Sendable {
     public var repliesPolicy: OpenEnum<ListRepliesPolicy>?
 
     /// Whether members of this list need to get removed from the “Home” feed.
+    ///
+    /// Check ``TootFeature/listExclusive`` to see whether the server supports this option.
     public var exclusive: Bool?
 
     public init(id: String, title: String, repliesPolicy: ListRepliesPolicy, exclusive: Bool? = nil) {
