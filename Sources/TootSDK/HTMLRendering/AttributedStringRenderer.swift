@@ -227,7 +227,7 @@
 
         private func applyList(from element: Element, to attributedString: inout AttributedString) {
             let level = element.parents().filter({ $0.tagName() == "ul" || $0.tagName() == "ol" }).count
-            guard let parentTag = element.parent()?.tagName() else {
+            guard level > 0, let parentTag = element.parent()?.tagName() else {
                 return
             }
             let bullet: AttributedString

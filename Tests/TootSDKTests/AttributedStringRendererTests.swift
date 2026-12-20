@@ -279,6 +279,15 @@
             #expect(rendered.plainString == "\u{201C} \u{2022}\tItem one\n \u{2022}\tItem two\u{201D}")
         }
 
+        @Test func htmlWithOrphanListItemDoesNotCrash() async throws {
+            guard #available(macOS 12, iOS 15, tvOS 15, watchOS 8, *) else { return }
+            let renderer = AttributedStringRenderer()
+            let html = "Intro <li>Orphan item</li>"
+            let rendered = renderer.render(html: html)
+            #expect(rendered.rawString == html)
+            #expect(rendered.plainString == "Intro \nOrphan item")
+        }
+
         @Test func htmlWithBrOutsideBlockQuote() async throws {
             guard #available(macOS 12, iOS 15, tvOS 15, watchOS 8, *) else { return }
             let renderer = AttributedStringRenderer()
