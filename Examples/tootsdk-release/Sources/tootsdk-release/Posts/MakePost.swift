@@ -24,7 +24,7 @@ struct MakePost: AsyncParsableCommand {
     private var feedURL = "https://github.com/tootsdk/tootsdk/releases.atom"
 
     private var urlSession: URLSession {
-        URLSession(configuration: URLSessionConfiguration.default)
+        URLSession.shared
     }
 
     mutating func run() async throws {
