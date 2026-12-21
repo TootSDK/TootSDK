@@ -13,6 +13,14 @@ struct SocialAccount: Codable {
     var provider: String
 }
 
+struct ReleaseNotFoundError: Error, CustomStringConvertible {
+    var tag: String
+
+    var description: String {
+        "Release tag \(tag) was not found among the recent releases"
+    }
+}
+
 struct MakePost: AsyncParsableCommand {
 
     @Option(name: .short, help: "URL to the instance to connect to make the post to")
@@ -23,6 +31,9 @@ struct MakePost: AsyncParsableCommand {
 
     @Option(name: .long, help: "GitHub token used to look up contributors' social accounts.")
     var githubToken: String?
+
+    @Option(name: .long, help: "Tag of the release to announce. Defaults to the newest release.")
+    var tag: String?
 
     private var feedURL = "https://github.com/tootsdk/tootsdk/releases.atom"
 
@@ -59,7 +70,7 @@ struct MakePost: AsyncParsableCommand {
 
         switch result {
         case .success(let feed):
-            if let entry = feed.atomFeed?.entries?.first {
+            if let entry = try findEntry(in: feed.atomFeed?.entries ?? []) {
                 let tag = entry.title ?? ""
                 let url = entry.links?.first?.attributes?.href ?? ""
 
@@ -73,6 +84,16 @@ struct MakePost: AsyncParsableCommand {
         }
 
         return nil
+    }
+
+    private func findEntry(in entries: [AtomFeedEntry]) throws -> AtomFeedEntry? {
+        guard let tag else { return entries.first }
+
+        let tagPath = "/releases/tag/" + tag
+        guard let entry = entries.first(where: { $0.links?.first?.attributes?.href?.hasSuffix(tagPath) == true }) else {
+            throw ReleaseNotFoundError(tag: tag)
+        }
+        return entry
     }
 
     private func parseChanges(html: String) async throws -> [String] {

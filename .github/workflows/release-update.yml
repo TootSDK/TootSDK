@@ -3,6 +3,12 @@ name: Release update 🎺
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to announce (leave empty for the newest release)"
+        required: false
+        type: string
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,4 +18,6 @@ jobs:
       - name: Build
         run: cd ./Examples/tootsdk-release && swift build -v
       - name: Send post
-        run: ./Examples/tootsdk-release/.build/debug/tootsdk-release make-post -u ${{ secrets.TOOT_URL }} -t ${{ secrets.TOOT_TOKEN }} --github-token ${{ secrets.GITHUB_TOKEN }}
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: ./Examples/tootsdk-release/.build/debug/tootsdk-release make-post -u ${{ secrets.TOOT_URL }} -t ${{ secrets.TOOT_TOKEN }} --github-token ${{ secrets.GITHUB_TOKEN }} ${RELEASE_TAG:+--tag "$RELEASE_TAG"}
