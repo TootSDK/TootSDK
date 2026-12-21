@@ -149,4 +149,10 @@ extension TootFeature {
     public static let lists = TootFeature(supportedFlavours: [
         .mastodon, .pleroma, .friendica, .akkoma, .firefish, .sharkey, .goToSocial, .catodon, .iceshrimp,
     ])
+
+    /// Ability to hide list members from the Home timeline via ``List/exclusive`` and ``ListParams/exclusive``.
+    ///
+    public static let listExclusive = TootFeature(requirements: [
+        .from(.mastodon, displayVersion: "4.2.0")
+    ])
 }
