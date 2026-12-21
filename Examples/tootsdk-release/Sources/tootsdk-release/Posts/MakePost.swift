@@ -21,6 +21,9 @@ struct MakePost: AsyncParsableCommand {
     @Option(name: .short, help: "Access token for an account with sufficient permissions.")
     var token: String
 
+    @Option(name: .long, help: "GitHub token used to look up contributors' social accounts.")
+    var githubToken: String?
+
     private var feedURL = "https://github.com/tootsdk/tootsdk/releases.atom"
 
     private var urlSession: URLSession {
@@ -124,7 +127,17 @@ struct MakePost: AsyncParsableCommand {
 
     private func getUserMastodon(user: String) async throws -> String? {
         let mastodonURL = "https://api.github.com/users/" + user + "/social_accounts"
-        let (data, _) = try await urlSession.getData(from: URL(string: mastodonURL)!)
+        var request = URLRequest(url: URL(string: mastodonURL)!)
+        if let githubToken {
+            request.setValue("Bearer " + githubToken, forHTTPHeaderField: "Authorization")
+        }
+        let (data, response) = try await urlSession.getData(for: request)
+
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard statusCode == 200 else {
+            print("unable to retrieve social accounts for \(user): HTTP \(statusCode) \(String(decoding: data, as: UTF8.self))")
+            return nil
+        }
 
         let socialAccounts = try JSONDecoder().decode([SocialAccount].self, from: data)
 
