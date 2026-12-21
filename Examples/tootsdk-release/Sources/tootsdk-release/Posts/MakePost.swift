@@ -13,6 +13,14 @@ struct SocialAccount: Codable {
     var provider: String
 }
 
+struct ReleaseNotFoundError: Error, CustomStringConvertible {
+    var tag: String
+
+    var description: String {
+        "Release tag \(tag) was not found among the recent releases"
+    }
+}
+
 struct MakePost: AsyncParsableCommand {
 
     @Option(name: .short, help: "URL to the instance to connect to make the post to")
@@ -20,6 +28,12 @@ struct MakePost: AsyncParsableCommand {
 
     @Option(name: .short, help: "Access token for an account with sufficient permissions.")
     var token: String
+
+    @Option(name: .long, help: "GitHub token used to look up contributors' social accounts.")
+    var githubToken: String?
+
+    @Option(name: .long, help: "Tag of the release to announce. Defaults to the newest release.")
+    var tag: String?
 
     private var feedURL = "https://github.com/tootsdk/tootsdk/releases.atom"
 
@@ -56,7 +70,7 @@ struct MakePost: AsyncParsableCommand {
 
         switch result {
         case .success(let feed):
-            if let entry = feed.atomFeed?.entries?.first {
+            if let entry = try findEntry(in: feed.atomFeed?.entries ?? []) {
                 let tag = entry.title ?? ""
                 let url = entry.links?.first?.attributes?.href ?? ""
 
@@ -70,6 +84,16 @@ struct MakePost: AsyncParsableCommand {
         }
 
         return nil
+    }
+
+    private func findEntry(in entries: [AtomFeedEntry]) throws -> AtomFeedEntry? {
+        guard let tag else { return entries.first }
+
+        let tagPath = "/releases/tag/" + tag
+        guard let entry = entries.first(where: { $0.links?.first?.attributes?.href?.hasSuffix(tagPath) == true }) else {
+            throw ReleaseNotFoundError(tag: tag)
+        }
+        return entry
     }
 
     private func parseChanges(html: String) async throws -> [String] {
@@ -124,7 +148,17 @@ struct MakePost: AsyncParsableCommand {
 
     private func getUserMastodon(user: String) async throws -> String? {
         let mastodonURL = "https://api.github.com/users/" + user + "/social_accounts"
-        let (data, _) = try await urlSession.getData(from: URL(string: mastodonURL)!)
+        var request = URLRequest(url: URL(string: mastodonURL)!)
+        if let githubToken {
+            request.setValue("Bearer " + githubToken, forHTTPHeaderField: "Authorization")
+        }
+        let (data, response) = try await urlSession.getData(for: request)
+
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard statusCode == 200 else {
+            print("unable to retrieve social accounts for \(user): HTTP \(statusCode) \(String(decoding: data, as: UTF8.self))")
+            return nil
+        }
 
         let socialAccounts = try JSONDecoder().decode([SocialAccount].self, from: data)
 
